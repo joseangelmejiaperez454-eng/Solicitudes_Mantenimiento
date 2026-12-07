@@ -83,27 +83,19 @@ Evita la pérdida o duplicidad de reportes realizados por llamadas o mensajes in
 
 ---
 
-## 5. Estructura de carpetas (MVC en Laravel 11)
+## 5. Estructura del repositorio
 
-En el **Sprint 1** se deja la documentación de análisis/diseño y el esqueleto MVC mínimo; la lógica de negocio y la base de datos se implementan desde el Sprint 2.
+En el **Sprint 1 (Análisis y diseño)** el repositorio contiene únicamente la documentación base. El esqueleto **MVC de Laravel 11** (`app/Models`, `app/Http/Controllers`, `resources/views`, `routes`, `database/migrations`, `database/seeders`) se creará al iniciar el **Sprint 2**.
 
 ```text
 solicitudes-mantenimiento/
 ├── docs/                          # [Sprint 1] Análisis y diseño
 │   ├── SRS_Plataforma_de_Solicitudes_de_Mantenimiento.docx
 │   ├── erd/
-│   │   └── modelo_entidad_relacion.md  # [Sprint 1] Diagrama ER (10 tablas)
-│   └── prototipos/                # [Sprint 1 - Pendiente] Prototipos P01–P20
-├── app/
-│   ├── Http/Controllers/          # [Sprint 2+] Controladores (C)
-│   └── Models/                    # [Sprint 2+] Modelos Eloquent (M)
-├── resources/views/               # [Sprint 2+] Vistas Blade en español es_CO (V)
-├── routes/                        # [Sprint 2+] Rutas web y tareas programadas
-├── database/
-│   ├── migrations/                # [Sprint 2+] Tablas en orden de dependencias
-│   └── seeders/                   # [Sprint 2+] Datos iniciales
-├── .gitignore                     # [Sprint 1] Exclusiones de Laravel y entorno local
-└── README.md                      # [Sprint 1] Documentación principal del repositorio
+│   │   └── modelo_entidad_relacion.md  # Diagrama ER (10 tablas)
+│   └── prototipos/                # [Pendiente] Prototipos P01–P20
+├── .gitignore                     # Exclusiones estándar de Laravel y entorno local
+└── README.md                      # Documentación principal del repositorio
 ```
 
 ---

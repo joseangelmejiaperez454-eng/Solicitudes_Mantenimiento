@@ -27,3 +27,7 @@ yarn-error.log
 .env
 /vendor
 /node_modules
+/storage/logs/*
+/storage/framework/views/*
+/storage/framework/cache/*
+/storage/framework/sessions/*

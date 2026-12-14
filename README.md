@@ -1,9 +1,9 @@
 # Mantenimiento — Plataforma de Solicitudes de Mantenimiento
 
-Aplicación web independiente para la gestión integral de solicitudes de mantenimiento, desarrollada con arquitectura **MVC** sobre **Laravel 11** y **MySQL 8**.
+Aplicación web independiente para la gestión integral de solicitudes de mantenimiento, desarrollada con arquitectura **MVC** y **API REST** sobre **Laravel 12** y **MySQL 8**.
 
-> **Estado del proyecto:** **Sprint 1 (Semana 1 — Análisis y diseño)** en curso.  
-> Este repositorio contiene actualmente la línea base documental y la estructura inicial del proyecto. La implementación funcional (migraciones, modelos, controladores, vistas y pruebas) corresponde a sprints posteriores.
+> **Estado del proyecto:** **Sprint 2 (Backend, Base de Datos, API REST y Pruebas)** completado.  
+> El repositorio incluye el modelo de base de datos (14 migraciones y 7 seeders), lógica de negocio, políticas de autorización, 42 rutas API con autenticación Sanctum, documentación de la API y suite de pruebas automatizadas.
 
 ---
 
@@ -46,7 +46,7 @@ Evita la pérdida o duplicidad de reportes realizados por llamadas o mensajes in
 ## 3. Requisitos del entorno
 
 - **PHP:** `>= 8.2`
-- **Framework:** Laravel `11.x`
+- **Framework:** Laravel `12.x` (con Laravel Sanctum `4.x`)
 - **Base de datos:** MySQL `8.0`
 - **Gestor de dependencias:** Composer `2.x`
 - **Contenedores (recomendado):** Docker y Docker Compose (p. ej. Laravel Sail) o entorno local equivalente (LAMP / XAMPP).
@@ -57,27 +57,33 @@ Evita la pérdida o duplicidad de reportes realizados por llamadas o mensajes in
 
 ## 4. Instalación y ejecución
 
-> **Nota para Sprint 1:** Mientras no se implementen las migraciones ni la lógica de negocio (Sprint 2+), estos pasos sirven como guía estándar para levantar el entorno local.
-
 ### Entorno local (PHP 8.2+ y MySQL 8 — LAMP / XAMPP / nativo)
 1. Clonar el repositorio e instalar dependencias:
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
-   cd solicitudes-mantenimiento
+   git clone https://github.com/joseangelmejiaperez454-eng/Solicitudes_Mantenimiento.git
+   cd Solicitudes_Mantenimiento
    composer install
    ```
 2. Copiar `.env.example` a `.env` y configurar las credenciales locales de MySQL 8 (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_DATABASE=mantenimiento`, `APP_TIMEZONE=America/Bogota`).
-3. Generar la clave de aplicación y levantar el servidor de desarrollo:
+3. Generar la clave de aplicación, ejecutar migraciones/seeders y levantar el servidor:
    ```bash
    php artisan key:generate
+   php artisan migrate --seed
    php artisan serve
    ```
-4. *(A partir de Sprint 2)* Ejecutar migraciones, seeders, cola y tareas programadas:
+4. *(Opcional)* Ejecutar cola de correos, tareas programadas y suite de pruebas:
    ```bash
-   php artisan migrate --seed
    php artisan queue:work
    php artisan schedule:work
+   php artisan test
    ```
+
+### Usuarios de prueba (Seeders)
+El seeder `UserSeeder` crea cuatro usuarios iniciales (contraseña: `Password123!`):
+- **Administrador:** `admin@mantenimiento.local`
+- **Supervisor:** `supervisor@mantenimiento.local`
+- **Técnico:** `tecnico@mantenimiento.local`
+- **Solicitante:** `solicitante@mantenimiento.local`
 
 *(Opcional: el proyecto también es compatible con entornos en contenedores como Docker/Laravel Sail si algún integrante del equipo lo prefiere).*
 
@@ -85,17 +91,35 @@ Evita la pérdida o duplicidad de reportes realizados por llamadas o mensajes in
 
 ## 5. Estructura del repositorio
 
-En el **Sprint 1 (Análisis y diseño)** el repositorio contiene únicamente la documentación base. El esqueleto **MVC de Laravel 11** (`app/Models`, `app/Http/Controllers`, `resources/views`, `routes`, `database/migrations`, `database/seeders`) se creará al iniciar el **Sprint 2**.
-
 ```text
-solicitudes-mantenimiento/
-├── docs/                          # [Sprint 1] Análisis y diseño
-│   ├── SRS_Plataforma_de_Solicitudes_de_Mantenimiento.docx
-│   ├── erd/
-│   │   └── modelo_entidad_relacion.md  # Diagrama ER (10 tablas)
-│   └── prototipos/                # [Pendiente] Prototipos P01–P20
-├── .gitignore                     # Exclusiones estándar de Laravel y entorno local
-└── README.md                      # Documentación principal del repositorio
+Solicitudes_Mantenimiento/
+├── app/
+│   ├── Exceptions/                # ReglaNegocioException
+│   ├── Http/
+│   │   ├── Controllers/Api/       # Auth, Solicitudes, Comentarios, Adjuntos, Catálogos, Reportes, Admin
+│   │   ├── Middleware/            # EnsureUserIsActive
+│   │   ├── Requests/              # FormRequests de validación
+│   │   └── Resources/             # API Resources
+│   ├── Models/                    # 10 modelos Eloquent (Solicitud, User, Role, Estado, etc.)
+│   ├── Notifications/             # Notificaciones en cola y BD
+│   ├── Policies/                  # Autorización por rol (Solicitud, User, Catalogo, Historial)
+│   └── Services/                  # Lógica de negocio (SolicitudService, UsuarioService)
+├── database/
+│   ├── factories/                 # Factories para pruebas
+│   ├── migrations/                # 14 migraciones (10 tablas de dominio + soporte Laravel/Sanctum)
+│   └── seeders/                   # 7 seeders (roles, estados, prioridades, categorías, ubicaciones, usuarios)
+├── docs/
+│   ├── SRS/                       # SRS_Plataforma_de_Solicitudes_de_Mantenimiento.docx
+│   ├── api/                       # API_DOCUMENTATION.md (referencia de endpoints REST)
+│   ├── erd/                       # modelo_entidad_relacion.md (diagrama ER de 10 tablas)
+│   └── prototipos/                # Capturas de pantalla_Prototipo.zip
+├── routes/
+│   └── api.php                    # 42 rutas API protegidas con Sanctum
+├── tests/
+│   ├── Feature/                   # AuthTest, AutorizacionTest, FlujoEstadosTest, PaginacionYFiltrosTest, ReportesTest
+│   └── Unit/                      # TransicionEstadoUnitTest
+├── .gitignore
+└── README.md
 ```
 
 ---
@@ -120,16 +144,16 @@ Formato: `<tipo>(<alcance>): <descripción breve en imperativo>`
 
 ---
 
-## 7. Estado actual del avance (Sprint 1 — Análisis y diseño)
+## 7. Estado actual del avance (Sprint 2 — Backend, BD, API REST y Pruebas)
 
 | Entregable / Actividad | Estado | Observaciones |
 | :--- | :--- | :--- |
-| Identificación del problema y usuarios | Completado | Definido en SRS v1.0 (Secciones 1.2 y 2.3). |
-| Requisitos funcionales (30 RF), no funcionales (18 RNF) y reglas de negocio (10 RN) | Completado | Documentado en SRS v1.0 (Sección 4). |
-| Historias de usuario (29 HU) y backlog priorizado (MoSCoW) | Completado | Documentado en SRS v1.0 (Sección 3). |
-| Diseño del Modelo Entidad-Relación (diagrama de 10 tablas) | Completado | Documentado en `docs/erd/modelo_entidad_relacion.md`. |
-| Prototipos de interfaces (pantallas P01–P20) | **Pendiente** | Inventario de pantallas definido en SRS 4.1; falta prototipo en `docs/prototipos/`. |
-| Estructura inicial del repositorio y `README.md` | En progreso | Configurado en este sprint sin lógica de aplicación. |
+| Análisis, SRS v1.0, 29 HU y Modelo ER (10 tablas) | Completado | Documentado en `docs/SRS/` y `docs/erd/modelo_entidad_relacion.md`. |
+| Prototipos de interfaces (pantallas P01–P20) | Completado | Disponible en `docs/prototipos/Capturas de pantalla_Prototipo.zip`. |
+| Base de datos (14 migraciones y 7 seeders) | Completado | Tablas de dominio, catálogos, roles y usuarios iniciales en MySQL 8. |
+| Modelos, Servicios, Policies y Reglas de Negocio | Completado | Implementado en `app/Models/`, `app/Services/` y `app/Policies/`. |
+| API REST con Sanctum (42 endpoints) y documentación | Completado | Rutas en `routes/api.php` y guía en `docs/api/API_DOCUMENTATION.md`. |
+| Suite de pruebas automatizadas (Unit y Feature) | Completado | Pruebas de autenticación, autorización, flujo de estados, filtros y reportes en `tests/`. |
 
 ---
 
